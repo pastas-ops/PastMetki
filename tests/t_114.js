@@ -8,7 +8,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
  {const {p,e}=await mk(b,{notes:NOTES});
   await p.click('nav [data-i=n]');await W(p);await p.click('.cc[data-i=work]');await W(p,500);
   ok('notes: cards are collapsed rows like on home',(await p.$$('.ncd')).length===2&&(await p.$$('.ncd .tplan')).length===0&&(await p.$$('.ncd .arrb')).length===1);
-  ok('notes: arrow shows progress 1/4',(await p.innerText('.ncd .arrb')).includes('1/4'));
+  ok('notes: arrow has no digits, ring shows progress (25%)',!/\d/.test(await p.innerText('.ncd .arrb'))&&await p.$eval('.ncd .rgw.rg',x=>x.style.getPropertyValue('--p'))==='25%');
   await p.click('.ncd .arrb');await W(p,450);
   ok('notes: arrow expands the plan',(await p.$$('.ncd .tplan .tk')).length===4);
   await p.click('.ncd .tplan .tk >> nth=1');await W(p);
@@ -39,13 +39,11 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
  {const {p,e}=await mk(b,{notes:NOTES,extra:ECO,me:{bio:'Привет, я тут'}});
   await p.click('nav [data-i=u]');await W(p,600);
   ok('profile: no three bars above the card',await p.$('.pfbar')===null&&await p.$('.pfw .hb')===null);
-  const g=await p.evaluate(()=>{const R=s=>{const q=document.querySelector(s).getBoundingClientRect();return{x:q.x,y:q.y,w:q.width,h:q.height}};const cs=[...document.querySelectorAll('.pf-g>*')].map(x=>{const q=x.getBoundingClientRect();return{t:x.textContent.trim().slice(0,14),x:q.x,y:q.y,w:q.width,h:q.height}});return{bio:R('.pf-bio'),cs}});
-  const [ed,coin,ser,fr]=g.cs;
-  ok('profile: description above the cells',g.bio.y+g.bio.h<=ed.y+1);
-  ok('profile: edit button and coins on one row, coins on the right',Math.abs(ed.y-coin.y)<2&&coin.x>ed.x&&/Монеты/.test(coin.t));
-  ok('profile: series and friends below, friends on the right',ser.y>coin.y+coin.h-2&&Math.abs(ser.y-fr.y)<2&&fr.x>ser.x&&/Серия/.test(ser.t)&&/Друзья/.test(fr.t));
-  ok('profile: coins cell same size as series cell',Math.abs(coin.w-ser.w)<2&&Math.abs(coin.h-ser.h)<2,JSON.stringify([coin,ser]));
-  ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.2'));
+  const g=await p.evaluate(()=>{const R=s=>{const q=document.querySelector(s).getBoundingClientRect();return{x:q.x,y:q.y,w:q.width,h:q.height}};return{bio:R('.pf-bio'),ser:R('.pf-g2>*:nth-child(1)'),fr:R('.pf-g2>*:nth-child(2)'),ed:R('.pf-edit'),t:document.querySelector('.pf2').innerText}});
+   ok('profile: description above the cells',g.bio.y+g.bio.h<=g.ser.y+1);
+   ok('profile: series and friends on one row, friends on the right',Math.abs(g.ser.y-g.fr.y)<2&&g.fr.x>g.ser.x&&/Серия/.test(g.t)&&/Друзья/.test(g.t));
+   ok('profile: edit button under them (1.1.2.9 layout)',g.ed.y>g.ser.y+g.ser.h-2);
+   ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.2'));
   ok('profile: no JS errors',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(b,{notes:NOTES,desk:true,vp:{width:1280,height:640},extra:ECO,me:{bio:'Привет'}});
   await p.click('.tbar [data-i=u]');await W(p,800);
@@ -102,13 +100,14 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
   ok('invites PC: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 7. «Редактировать профиль»: предпросмотр и Надеть/Надето =====
  {const {p,e}=await mk(b,{extra:ECO,me:{bio:'Привет'}});
-  await p.click('nav [data-i=u]');await W(p,500);await p.click('.pf-g [data-a=editp]');await W(p,600);
-  ok('edit profile: previews like in the shop',(await p.$$('#dlg .shc .shv')).length>=10&&(await p.$$('#dlg .shc .own')).length>=10);
-  ok('edit profile: not only names (frame preview has an avatar)',await p.$('#dlg .shc .shv .av')!==null);
-  ok('edit profile: "Надеть" before equipping',(await p.innerText('#dlg [data-i="frame:gold"]'))==='Надеть');
-  await p.click('#dlg [data-i="frame:gold"]');await W(p,400);
-  ok('edit profile: becomes "Надето"',(await p.innerText('#dlg [data-i="frame:gold"]')).includes('Надето'));
-  await p.click('#dlg #epsv');await W(p,600);
+  await p.click('nav [data-i=u]');await W(p,500);await p.click('.pf-edit');await W(p,600);
+  ok('edit profile: ячейки как в магазине (1.1.2.9)',(await p.$$('#dlg .ecell')).length===4);
+   await p.click('#dlg .ecell[data-i=frame]');await W(p,500);
+   ok('edit profile: not only names (frame preview has an avatar)',await p.$('#dlg .shc .shv .av')!==null);
+   ok('edit profile: "Надеть" before equipping',(await p.innerText('#dlg [data-i="frame:gold"]'))==='Надеть');
+   await p.click('#dlg [data-i="frame:gold"]');await W(p,400);
+   ok('edit profile: becomes "Надето"',(await p.innerText('#dlg [data-i="frame:gold"]')).includes('Надето'));
+   await p.click('#dlg #epsv');await W(p,600);
   const pr=await DB(p,'profiles/u1');
   ok('edit profile: saved to the profile',pr.dec&&pr.dec.frame==='gold',JSON.stringify(pr.dec));
   ok('edit profile: no JS errors',e.length===0,e.join(' | '));await p.close()}

@@ -117,7 +117,7 @@ const W=p=>p.waitForTimeout(350);
   await p.click('nav [data-i=u]');await p.waitForTimeout(700);
   ok('profile: top header hidden',await p.$eval('header:not(.chh)',x=>x.classList.contains('hid')));
   const t=await p.innerText('main');
-  ok('profile: ID assigned (000001) + stats',t.includes('ID · 000001')&&t.includes('Монеты')&&t.includes('Серия')&&t.includes('@alex'),t);
+  ok('profile: ID assigned (000001) + stats',t.includes('ID · 000001')&&t.includes('Серия')&&t.includes('Друзья')&&t.includes('@alex'),t);
   ok('profile: counter doc',(await DB(p,'counters/users')).n===1&&(await DB(p,'profiles/u1')).pid===1);
   ok('profile: crown for ID 1',await p.$('.pf-crown')!==null);
   await p.screenshot({path:'/tmp/s_prof.png'});

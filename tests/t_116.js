@@ -55,7 +55,7 @@ const days=p=>p.$$eval('.wcs .wcd',a=>a.map(x=>x.dataset.i));
  await p.screenshot({path:'/tmp/c_month.png'});
  const other2=await p.$eval('.wcr:not(.cur) .wcd:not(.o)',x=>x.dataset.i);
  await p.click(`.wcd[data-i="${other2}"]`);await W(p);
- ok('month: tap day in another week moves the highlight',await p.$eval('.wcr.cur',(x,t)=>!!x.querySelector('[data-i="'+t+'"]'),other2)&&await p.$(`.wcd.s[data-i="${other2}"]`)!==null);
+ ok('month: tap day in another week selects it, highlight stays on the CURRENT week only',await p.$eval('.wcr.cur',(x,t)=>!!x.querySelector('[data-i="'+t+'"]'),TODAY)&&await p.$(`.wcd.s[data-i="${other2}"]`)!==null);
  await drag(p,'.wcs',-140,0);
  ok('month: swipe left = next month',await p.$eval('.wct .wcm',x=>x.innerText.length>3));
  await drag(p,'.wcs',140,0);
