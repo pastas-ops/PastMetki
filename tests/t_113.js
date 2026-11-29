@@ -6,7 +6,7 @@ const W=p=>p.waitForTimeout(250);
 (async()=>{const browser=await chromium.launch();
  // ===== 1. окно «Редактировать заметку» =====
  {const {p,e}=await mk(browser,{notes:[N(1,'План',{due:TOM,dtm:'10:00',tasks:[{text:'Первый',done:false,tm:'09:00',dd:D3},{text:'Второй',done:false}]})]},);
-  await p.click('nav [data-i="n"]');await W(p);await p.click('.cc[data-i=work]').catch(()=>{});await W(p);await p.click('.card:has-text("План") .tt');await W(p);await p.click('[data-a="nedit"]');await W(p);
+  await p.click('nav [data-i="n"]');await W(p);await p.click('.cc[data-i=work]').catch(()=>{});await W(p);await p.click('.ncd:has-text("План") .tt');await W(p);await p.click('[data-a="nedit"]');await W(p);
   ok('edit: 4 circles near title',(await p.$$('#dlg .nft .nfb')).length===4);
   ok('edit: deadline caption',(await p.innerText('#dlg #edc')).includes('Дедлайн')&&(await p.innerText('#dlg #edc')).includes('10:00'));
   ok('edit: item circles + caption',(await p.$$('#dlg .epr .nfb')).length===4&&(await p.innerText('#dlg .epr >> nth=0')).includes('09:00'));
@@ -77,7 +77,7 @@ const W=p=>p.waitForTimeout(250);
  // ===== 4. ПК: тот же вид =====
  {const {p,e}=await mk(browser,{vp:{width:1280,height:800},desk:true,notes:[N(1,'ПК',{tasks:[{text:'п',done:false}]})]});
   await p.click('nav [data-i="n"]').catch(()=>{});await W(p);await p.click('.cc[data-i=work]').catch(()=>{});await W(p);
-  const t=await p.$('.card:has-text("ПК") .tt');if(t){await t.click();await W(p);await p.click('[data-a="nedit"]');await W(p);
+  const t=await p.$('.ncd:has-text("ПК") .tt');if(t){await t.click();await W(p);await p.click('[data-a="nedit"]');await W(p);
    ok('desktop: edit dialog circles fit in one row',await p.evaluate(()=>{const f=[...document.querySelectorAll('#dlg .nft .nfb')].map(x=>x.getBoundingClientRect());return f.length===4&&f.every(r=>Math.abs(r.top-f[0].top)<2)}));
    await p.screenshot({path:require('os').tmpdir()+'/pm_ed_desk.png'})}
   ok('desktop: no JS errors',e.length===0,e.join(' | '));await p.close()}

@@ -1,4 +1,5 @@
 const {chromium,mk,N,ok,TODAY,YEST,TOM,D3,DB}=require('./h111.js');
+const goDay=async(p,d)=>{const sel=`[data-a=day][data-i="${d}"]`;for(let n=0;n<8&&!(await p.$(sel));n++)await p.click(`[data-a=mo][data-i="${d>TODAY?1:-1}"]`);if(!(await p.$(sel+'.s')))await p.click(sel)};
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC','base64');
 const W=p=>p.waitForTimeout(350);
 (async()=>{const browser=await chromium.launch();
@@ -29,14 +30,14 @@ const W=p=>p.waitForTimeout(350);
   ok('home: dated item appears in Today',(await p.innerText('main')).includes('сегодняшний пункт'));
   ok('home: counted in progress (0 из 1)',(await p.innerText('#prog')).includes('0 из 1'));
   await p.click('nav [data-i=c]');await W(p);
-  await p.click(`[data-a=day][data-i="${D3}"]`);await W(p);
+  await goDay(p,D3);await W(p);
   const t=await p.innerText('main');
   ok('calendar: item shown as deadline with plan link',t.includes('далёкий пункт')&&t.includes('К плану'),t);
   await p.click('[data-a=ilink]');await W(p);
   const cal2=await p.innerText('main');
-  ok('calendar: link goes to plan deadline day',cal2.includes('Дедлайны на '+TOM.slice(8)+'.')&&cal2.includes('С датой плана'),cal2.slice(-200));
+  ok('calendar: link goes to plan deadline day',await p.$('.wcd.s[data-i="'+TOM+'"]')!==null&&cal2.includes('С датой плана'),cal2.slice(-200));
   await p.click('nav [data-i=c]').catch(()=>{});
-  await p.click(`[data-a=day][data-i="${TODAY}"]`);await W(p);
+  await goDay(p,TODAY);await W(p);
   ok('calendar: time shown for item',(await p.innerText('main')).includes('09:30'));
   await p.click('.card:has-text("сегодняшний пункт") .circ');await W(p);
   const u=await DB(p,'users/u1');
@@ -69,7 +70,7 @@ const W=p=>p.waitForTimeout(350);
   ok('eco: streak day 2 and +1 coin after a note',db['eco/u1'].fire.n===2&&db['eco/u1'].coins===4&&db['eco/u1'].rf.u2===1,JSON.stringify(db['eco/u1']));
   ok('users doc no longer holds economy writes',db['users/u1'].coins===3);
   await p.click('nav [data-i=n]');await W(p);await p.click('.cc[data-i=other]').catch(()=>{});await W(p);
-  await p.click('.card:has-text("Поездка") .tt');await W(p);
+  await p.click('.ncd:has-text("Поездка") .tt');await W(p);
   ok('note view: mini photo, doc and link at the bottom',(await p.$$('.atv .ati')).length===1&&(await p.$$('.atv .atd')).length===2);
   await p.click('.atv .atd:has-text("билеты")');await p.waitForTimeout(500);
   ok('doc viewer opens with name',(await p.innerText('#dlg')).includes('билеты.txt'));
@@ -108,7 +109,7 @@ const W=p=>p.waitForTimeout(350);
   await p.click('[data-a=send]');await W(p);await p.waitForTimeout(400);
   const db3=await p.evaluate(()=>window.__FB.db),sk=Object.keys(db3).filter(k=>k.startsWith('shared/'));
   ok('chat: dated item creates shared deadline',sk.length===1&&db3[sk[0]].k[0].dd===D3,JSON.stringify(sk));
-  await p.evaluate(()=>window.__CAP.handlers.backButton());await W(p);await p.click('nav [data-i=c]');await W(p);await p.click(`[data-a=day][data-i="${D3}"]`);await W(p);
+  await p.evaluate(()=>window.__CAP.handlers.backButton());await W(p);await p.click('nav [data-i=c]');await W(p);await goDay(p,D3);await W(p);
   ok('calendar: shared item shown',(await p.innerText('main')).includes('Пункт с датой'));
   ok('no JS errors (chat)',e.length===0,e.join(' | '));await p.screenshot({path:'/tmp/s_chat.png'});await p.close()}
  // ===== 5. profile =====
@@ -142,7 +143,7 @@ const W=p=>p.waitForTimeout(350);
   ok('no JS errors (profile)',e.length===0,e.join(' | '));await p.close()}
  // ===== 6. shop / economy =====
  {const {p,e}=await mk(browser,{user:{coins:12,fire:{n:4,last:TODAY,best:4},pinv:[],rf:{u2:1}}});
-  await p.click('nav [data-i=u]');await W(p);await p.click('.pfbar [data-a=menu]');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
+  await p.click('header .hb');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
   await p.click('[data-a=buy][data-i="bg:night"]');await p.waitForTimeout(500);
   let eco=await DB(p,'eco/u1');ok('shop: buying spends coins in eco doc',eco.coins===0&&eco.pinv.includes('bg:night'),JSON.stringify(eco));
   await p.click('[data-a=buy][data-i="bg:ghosts"]');await p.waitForTimeout(500);
@@ -151,7 +152,7 @@ const W=p=>p.waitForTimeout(350);
   ok('no JS errors (shop)',e.length===0,e.join(' | '));await p.close()}
  // ===== 6b. new set purchase gives all parts =====
  {const {p,e}=await mk(browser,{user:{coins:40,fire:{n:4,last:TODAY,best:4},pinv:[],rf:{u2:1}}});
-  await p.click('nav [data-i=u]');await W(p);await p.click('.pfbar [data-a=menu]');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
+  await p.click('header .hb');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
   await p.click('[data-a=stab][data-i=set]');await W(p);
   ok('shop: 15 sets listed (5 improved old + 10 new)',await p.evaluate(()=>document.querySelectorAll('.shs').length===15));
   await p.click('[data-a=buy][data-i="set:ball"]');await p.waitForTimeout(500);
@@ -177,8 +178,7 @@ const W=p=>p.waitForTimeout(350);
   await p.click('nav [data-i=u]');await W(p);
   ok('fire random: exactly one of four modes shown',await p.evaluate(()=>[!!document.querySelector('.m-sit'),!!document.querySelector('.m-lift'),!!document.querySelector('.pf-nmr'),!!document.querySelector('.flm.cr')].filter(Boolean).length===1));
   ok('other person card with fire (u2 has run)',await p.evaluate(()=>true));
-  await p.click('.pfbar [data-a=menu]');await W(p);
-  ok('no JS errors (random)',e.length===0,e.join(' | '));await p.close()}
+    ok('no JS errors (random)',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(browser,{user:{coins:5,fire:{n:3,last:TODAY,best:3},pinv:['run'],rf:{u2:1}},me:{dec:{run:true,cm:'hold'}}});
   await p.click('nav [data-i=u]');await W(p);await p.click('[data-a=pprev]');await W(p);
   ok('preview card shows creature with own number',await p.evaluate(()=>{const t=document.querySelector('.pc3 .crw.hold text');return !!t&&t.textContent==='3'}));

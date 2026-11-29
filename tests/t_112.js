@@ -23,7 +23,7 @@ const SETS=['yin','ball','planet','donut','cat','cyber','water','earth','fire','
 
  // ===== 2. тосты анимированы и складываются в стопку =====
  {const {p,e}=await mk(browser,{user:{coins:1,fire:{n:4,last:TODAY,best:4},pinv:[],rf:{u2:1}}});
-  await p.click('nav [data-i=u]');await W(p);await p.click('.pfbar [data-a=menu]');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
+  await p.click('header .hb');await W(p);await p.click('.mnu [data-i=shop]');await W(p);
   await p.click('[data-i="bg:night"]');await W(p);
   await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-a]')].find(x=>/Купить/.test(x.textContent)&&x.dataset.a);b&&b.click()});await W(p);
   ok('toast: container exists and toast is animated',await p.evaluate(()=>{const t=document.querySelector('#toasts .toast');return !!t&&t.classList.contains('o')&&!!t.querySelector('.tbar')}));
