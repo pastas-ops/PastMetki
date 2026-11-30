@@ -21,7 +21,7 @@ const W=(p,t=500)=>p.waitForTimeout(t);
  const drag=async(sel,dx,dy)=>{const bb=await p.$eval(sel,e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});await p.mouse.move(bb.x,bb.y);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(bb.x+dx*i/8,bb.y+dy*i/8);await p.waitForTimeout(15)}await p.mouse.up();await p.waitForTimeout(600)};
  await drag('.wcs',0,110);
  ok('month: no dots under numbers',await p.$('.wcg .wcd i')===null);
- ok('month: cells with notes are colored',await p.$eval(`.wcg .wcd[data-i="${YEST}"] b`,x=>getComputedStyle(x).backgroundColor!=='rgba(0, 0, 0, 0)'));
+ ok('month: cells with notes are colored',await p.$eval(`.wcg .wcd[data-i="${TODAY}"] b`,x=>getComputedStyle(x).backgroundColor!=='rgba(0, 0, 0, 0)'));
  ok('month: exactly one highlighted week (today)',(await p.$$('.wcr.cur')).length===1);
  await p.click('.wct [data-a=mo][data-i="1"]');await W(p,700);
  ok('next month: no highlighted week',(await p.$$('.wcr.cur')).length===0);

@@ -41,9 +41,9 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
   ok('profile: no three bars above the card',await p.$('.pfbar')===null&&await p.$('.pfw .hb')===null);
   const g=await p.evaluate(()=>{const R=s=>{const q=document.querySelector(s).getBoundingClientRect();return{x:q.x,y:q.y,w:q.width,h:q.height}};return{bio:R('.pf-bio'),ser:R('.pf-g2>*:nth-child(1)'),fr:R('.pf-g2>*:nth-child(2)'),ed:R('.pf-edit'),t:document.querySelector('.pf2').innerText}});
    ok('profile: description above the cells',g.bio.y+g.bio.h<=g.ser.y+1);
-   ok('profile: series and friends on one row, friends on the right',Math.abs(g.ser.y-g.fr.y)<2&&g.fr.x>g.ser.x&&/Серия/.test(g.t)&&/Друзья/.test(g.t));
+   ok('profile: series and friends on one row, friends on the right',Math.abs(g.ser.y-g.fr.y)<2&&g.fr.x>g.ser.x&&await p.$('.pf-g2 .fpill2')!==null&&await p.$('.pf-g2 .frfr')!==null);
    ok('profile: edit button under them (1.1.2.9 layout)',g.ed.y>g.ser.y+g.ser.h-2);
-   ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.2'));
+   ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.3'));
   ok('profile: no JS errors',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(b,{notes:NOTES,desk:true,vp:{width:1280,height:640},extra:ECO,me:{bio:'Привет'}});
   await p.click('.tbar [data-i=u]');await W(p,800);

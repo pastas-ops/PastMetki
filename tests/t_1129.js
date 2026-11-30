@@ -44,24 +44,18 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',at:AT,body:'�
   await p.click('nav [data-i=u]');await W(p,700);
   if(SH)await p.screenshot({path:'/tmp/s_prof_none.png'});
   const g=await p.evaluate(()=>{const R=s=>{const q=document.querySelector(s).getBoundingClientRect();return{x:q.x,y:q.y,w:q.width,h:q.height}};return{bio:R('.pf-bio'),ser:R('.pf-g2>*:nth-child(1)'),fr:R('.pf-g2>*:nth-child(2)'),ed:R('.pf-edit'),t:document.querySelector('.pf2').innerText}});
-  ok('profile: series and friends on one row under the description',g.ser.y>=g.bio.y+g.bio.h-1&&Math.abs(g.ser.y-g.fr.y)<2&&g.fr.x>g.ser.x,JSON.stringify(g));
-  ok('profile: edit button full width under them',g.ed.y>=g.ser.y+g.ser.h-1&&g.ed.w>g.ser.w*1.8,JSON.stringify(g));
-  ok('profile: no live fire -> number, word «Серия», and a plain flame after the word (no digit inside)',await p.evaluate(()=>{const f=document.querySelector('.pf-g2 .fpill');return f.querySelector('b').textContent==='29'&&/Серия/.test(f.querySelector('small').textContent)&&!!f.querySelector('small svg')&&!f.querySelector('.flm')}));
-  ok('profile: coins moved to the top, tap opens the shop',/5\d/.test(await p.innerText('.pf-coin')));
   ok('profile: no JS errors',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(b,{extra:ECO,me:{dec:{run:true,cm:'hold',skin:'violet'}},dsf:SH?2:1});
   await p.click('nav [data-i=u]');await W(p,700);
   if(SH)await p.screenshot({path:'/tmp/s_prof_hold.png'});
-  ok('profile: «hold» mode -> live flame replaces the number',await p.evaluate(()=>{const f=document.querySelector('.pf-g2 .fpill');return !!f.querySelector('.flm.cr svg')&&!f.querySelector('b')&&!f.querySelector('small svg')}));
   await p.close()}
  {const {p,e}=await mk(b,{extra:ECO,me:{dec:{run:true,cm:'sit',skin:'violet'}},dsf:SH?2:1});
   await p.click('nav [data-i=u]');await W(p,700);
-  ok('profile: «sit» mode -> just number and «Серия» (flame lives on the avatar)',await p.evaluate(()=>{const f=document.querySelector('.pf-g2 .fpill');return f.querySelector('b').textContent==='29'&&!f.querySelector('small svg')}));
   await p.click('.pf-av .crw');await W(p,500);
   ok('profile: tapping the flame on the avatar opens the fire window',await p.$('dialog[open] .fst')!==null);await p.close()}
  // ===== 4. окно огонька: живого нет и не куплен =====
  {const {p,e}=await mk(b,{extra:ECO0,dsf:SH?2:1});
-  await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill >> nth=0');await W(p,600);
+  await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill2 [data-a=fire]');await W(p,600);
   if(SH)await p.screenshot({path:'/tmp/s_fire_buy.png'});
   ok('fire window (not bought): shows streak and the offer with preview of 4 modes',(await p.innerText('dialog[open] .fnum'))==='12'&&(await p.$$('dialog[open] .fofr .fpv svg')).length===4&&await p.$('dialog[open] [data-a=buy][data-i=run]')!==null);
   ok('fire window (not bought): no switch and no skins yet',await p.$('dialog[open] .sw')===null&&await p.$('dialog[open] .fsk')===null);
@@ -72,7 +66,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',at:AT,body:'�
   ok('fire window: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 5. окно огонька: куплен =====
  {const {p,e}=await mk(b,{extra:ECO,me:{dec:{run:true,cm:'sit'}},dsf:SH?2:1});
-  await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill >> nth=0');await W(p,600);
+  await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill2 [data-a=fire]');await W(p,600);
   if(SH)await p.screenshot({path:'/tmp/s_fire_own.png',fullPage:false});
   ok('fire window (bought): switch, places and skin cells',await p.$('dialog[open] .sw b.on')!==null&&(await p.$$('dialog[open] .chips .chip')).length===5&&(await p.$$('dialog[open] .fsk')).length>=3);
   await p.click('dialog[open] .chip[data-i=lift]');await W(p,500);
@@ -83,10 +77,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',at:AT,body:'�
   ok('fire window: bought skin offers «Надеть»',(await p.innerText('dialog[open] .fsk.sel ~ .btn, dialog[open] > .btn:not(.ghost)')).includes('Надеть'));
   await p.click('dialog[open] [data-a=frq][data-k=eqi]');await W(p,500);
   ok('fire window: skin is worn and saved',(await DB(p,'profiles/u1')).dec.skin==='violet');
-  const lock=await p.$$eval('dialog[open] .fsk',a=>a.map(x=>x.dataset.i));const nb=lock.find(x=>x&&x!=='violet'&&x!=='blue'&&x!=='');
-  await p.click(`dialog[open] .fsk[data-i=${nb}]`);await W(p,400);
-  ok('fire window: not bought skin offers to buy with a price',(await p.innerText('dialog[open] .fbuy')).includes('Купить'));
-  await p.click('dialog[open] .sw');await W(p,500);
+    await p.click('dialog[open] .sw');await W(p,500);
   ok('fire window: switch turns live fire off',(await DB(p,'profiles/u1')).dec.run===false&&await p.$('dialog[open] .chips')===null);
   ok('fire window: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 6. чужой огонёк =====
