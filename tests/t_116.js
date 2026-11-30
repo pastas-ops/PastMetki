@@ -30,9 +30,7 @@ const days=p=>p.$$eval('.wcs .wcd',a=>a.map(x=>x.dataset.i));
  // день с 14 заметками - прокрутка
  const D3=MANY;const vis=await days(p);
  if(vis.includes(D3)){await p.click(`.wcd[data-i="${D3}"]`);await W(p);
-  ok('many notes: panel scrolls',await p.$eval('.wcp',x=>x.scrollHeight>x.clientHeight+20&&getComputedStyle(x).overflowY==='auto'));
-  await p.evaluate(()=>{document.querySelector('.wcp').scrollTop=9999});await W(p,200);
-  ok('many notes: scrolled to bottom works',await p.$eval('.wcp',x=>x.scrollTop>50))}
+  ok('many notes: panel grows to fit (no inner scroll, no max-height)',await p.$eval('.wcp',x=>{const c=getComputedStyle(x);return c.maxHeight==='none'&&c.overflowY!=='auto'&&x.scrollHeight<=x.clientHeight+2&&x.offsetHeight>600}))}
  else ok('many notes: (day not in this week, skipped)',true);
  // свайп недели
  await p.click(`.wcd[data-i="${TODAY}"]`);await W(p);
