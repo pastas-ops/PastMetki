@@ -5,7 +5,7 @@ const W=p=>p.waitForTimeout(350);
 (async()=>{const browser=await chromium.launch();
  // ===== 1. home layout, morph =====
  {const {p,e}=await mk(browser,{notes:[N(1,'Четверг магнит',{due:TODAY,tasks:[{text:'молоко',done:true},{text:'стейки',done:true},{text:'пельмени',done:false}]}),N(2,'План',{due:TOM,tasks:[{text:'a',done:false}]})],
-   user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.0',au:0,hm:{qs:['note','cal','chat','c:g_g1']}}},extra:{'groups/g1':{name:'какая боль, 18-0!!!',members:['u1'],owner:'u1',muted:[],ts:1,last:null}}});
+   user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.0',tgp:1,au:0,hm:{qs:['note','cal','chat','c:g_g1']}}},extra:{'groups/g1':{name:'какая боль, 18-0!!!',members:['u1'],owner:'u1',muted:[],ts:1,last:null}}});
   const hs=await p.$$eval('.qb',els=>els.map(x=>Math.round(x.getBoundingClientRect().height)));
   ok('home: quick cells same height '+hs,hs.length===4&&new Set(hs).size===1);
   await p.click('.tw:has-text("Четверг") [data-a=hexp]');await W(p);
@@ -121,7 +121,7 @@ const W=p=>p.waitForTimeout(350);
   ok('profile: counter doc',(await DB(p,'counters/users')).n===1&&(await DB(p,'profiles/u1')).pid===1);
   ok('profile: crown badge removed (1.1.3.0)',await p.$('.pf-crown')===null);
   await p.screenshot({path:'/tmp/s_prof.png'});
-  await p.click('[data-a=pprev]');await W(p);
+  await p.click('[data-a=pprev]:visible');await W(p);
   const pv=await p.innerText('#dlg');ok('profile: "how others see me" card',pv.includes('PastCard ID: 000001')&&pv.includes('Алексей'),pv);
   await p.screenshot({path:'/tmp/s_prev.png'});await p.click('[data-a=fx]');await W(p);
   await p.click('.pf2 [data-a=editp]');await W(p);
@@ -180,7 +180,7 @@ const W=p=>p.waitForTimeout(350);
   ok('other person card with fire (u2 has run)',await p.evaluate(()=>true));
     ok('no JS errors (random)',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(browser,{user:{coins:5,fire:{n:3,last:TODAY,best:3},pinv:['run'],rf:{u2:1}},me:{dec:{run:true,cm:'hold'}}});
-  await p.click('nav [data-i=u]');await W(p);await p.click('[data-a=pprev]');await W(p);
+  await p.click('nav [data-i=u]');await W(p);await p.click('[data-a=pprev]:visible');await W(p);
   ok('preview card shows creature with own number',await p.evaluate(()=>{const t=document.querySelector('.pc3 .crw.hold text');return !!t&&t.textContent==='3'}));
   ok('no JS errors (preview)',e.length===0,e.join(' | '));await p.close()}
  // ===== 7. desktop =====

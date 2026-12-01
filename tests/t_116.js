@@ -69,7 +69,7 @@ const days=p=>p.$$eval('.wcs .wcd',a=>a.map(x=>x.dataset.i));
  const cdp=await p.context().newCDPSession(p);
  const touch=async(x0,y0,x1,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/10,y:y0+(y1-y0)*i/10}]});await p.waitForTimeout(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(600)};
  await p.evaluate(()=>window.__CAP.handlers.backButton());await W(p,600);await p.click('nav [data-i=m]');await W(p,500);await p.click('nav [data-i=c]');await W(p,600);
- await p.click('[data-a=ctd]');await W(p,500);
+ await p.evaluate(()=>document.querySelector('.wtv').click());await W(p,500);
  const t0=(await days(p))[0];
  const sb=await p.$eval('.wcs',x=>{const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
  await touch(sb.x+90,sb.y,sb.x-90,sb.y);

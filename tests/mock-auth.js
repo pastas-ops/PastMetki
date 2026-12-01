@@ -1,5 +1,5 @@
 const st=window.__FB=window.__FB||{};
-export const getAuth=()=>({get currentUser(){return st.user?{...st.user,refreshToken:'rt123'}:null}});
+export const getAuth=()=>({get currentUser(){return st.user?{...st.user,refreshToken:'rt123',reload:async()=>{if(st.pendingEmail&&st.confirm){st.user.email=st.pendingEmail}},emailVerified:!!st.verified}:null}});
 export const onAuthStateChanged=(a,cb)=>{st.authCb=cb;setTimeout(()=>cb(st.user||null),(window.__AUTHDELAY||0));return()=>{}};
 export const signInWithEmailAndPassword=async(a,e,p)=>{st.user={uid:'u1',email:e};st.authCb(st.user);return{user:st.user}};
 export const createUserWithEmailAndPassword=async(a,e,p)=>{st.user={uid:'u1',email:e,delete:async()=>{}};st.authCb(st.user);return{user:st.user}};
@@ -8,3 +8,6 @@ export const reauthenticateWithCredential=async()=>{};
 export const EmailAuthProvider={credential:()=>({})};
 export const updatePassword=async()=>{};
 export const deleteUser=async()=>{};
+export const sendPasswordResetEmail=async(a,e)=>{(st.sent=st.sent||[]).push(['reset',e]);if(st.noUser)throw{code:'auth/user-not-found'}};
+export const verifyBeforeUpdateEmail=async(u,e)=>{st.pendingEmail=e;(st.sent=st.sent||[]).push(['verify',e])};
+export const sendEmailVerification=async()=>{(st.sent=st.sent||[]).push(['ev'])};

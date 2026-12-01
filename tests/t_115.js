@@ -9,7 +9,7 @@ const W=(p,t=350)=>p.waitForTimeout(t);
  ok('topbar: name and avatar open profile',/ведешка|./.test(await p.innerText('.tme')));
  await p.click('.tbar [data-a=dmn]');await W(p,300);
  const items=await p.$$eval('.dmn button',a=>a.map(x=>x.innerText.trim()));
- ok('menu: Друзья, Приглашения, Настройки, Магазин, История, Безопасность, Выход',['Друзья','Приглашения','Настройки','Магазин','История заметок','Безопасность','Выход из аккаунта'].every((t,i)=>items[i]&&items[i].startsWith(t)),items.join('|'));
+ ok('menu: Настройки, Магазин, Друзья, Приглашения, История, Безопасность, Выход',['Настройки','Магазин','Друзья','Приглашения','История заметок','Безопасность','Выход из аккаунта'].every((t,i)=>items[i]&&items[i].startsWith(t)),items.join('|'));
  await p.click('.dmn [data-i=set]');await W(p,500);
  ok('settings: menu closed, no tab highlighted, burger highlighted, item not shown',await p.$('.dmn')===null&&await p.$('.tabs button.on')===null&&await p.$('.tme.on')===null&&await p.$('.hbd.on')!==null);
  await p.click('.tbar [data-a=dmn]');await W(p,300);

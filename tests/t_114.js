@@ -47,9 +47,9 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
   ok('profile: no JS errors',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(b,{notes:NOTES,desk:true,vp:{width:1280,height:640},extra:ECO,me:{bio:'Привет'}});
   await p.click('.tbar [data-i=u]');await W(p,800);
-  ok('profile PC: card scales to fit a short window',await p.evaluate(()=>{const c=document.querySelector('.pf2').getBoundingClientRect();return c.bottom<=innerHeight-60}));
+  ok('profile PC: card fills the window width and height (1.1.3.9)',await p.evaluate(()=>{const c=document.querySelector('.pf2').getBoundingClientRect();return c.left<=20&&innerWidth-c.right<=20&&c.bottom<=innerHeight&&innerHeight-c.bottom<80}));
   await p.setViewportSize({width:1280,height:1000});await W(p,500);
-  ok('profile PC: card grows back in a tall window',await p.$eval('.pf2',x=>!x.style.zoom||+x.style.zoom>.97));
+  ok('profile PC: no page scroll in a tall window',await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));
   ok('profile PC: no hamburger in header on profile',await p.evaluate(()=>![...document.querySelectorAll('.hb')].some(h=>h.getBoundingClientRect().width>0)));
   ok('profile PC: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 4. спящий огонёк не двигается =====

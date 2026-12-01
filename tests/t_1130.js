@@ -57,7 +57,7 @@ const PL=N(9,'пункты',{tasks:[{text:'a',done:false},{text:'b',done:false},
  {const {p,e}=await mk(b,{notes:NOTES});
   await p.click('header .hb');await W(p,500);
   const t=await p.$$eval('.mnu button span',a=>a.map(x=>x.textContent));
-  ok('phone menu: has «Друзья» first',t[0]==='Друзья',t.join('|'));
+  ok('phone menu: order Настройки, Магазин, Друзья, Приглашения, История, Безопасность, Выход',['Настройки','Магазин','Друзья','Приглашения','История заметок','Безопасность','Выход из аккаунта'].every((z,i)=>t[i]&&t[i].startsWith(z)),t.join('|'));
   ok('phone menu: button and panel share one background (merged)',await p.evaluate(()=>{const c=x=>getComputedStyle(document.querySelector(x)).backgroundColor;const b=document.querySelector('.hb').getBoundingClientRect(),m=document.querySelector('.mnu').getBoundingClientRect();return c('.hb')===c('.mnu')&&Math.abs(b.bottom-m.top)<2&&Math.abs(b.right-m.right)<2}));
   await p.click('.mnu button:has-text("Друзья")');await W(p,800);
   ok('phone menu: «Друзья» opens friends',(await p.innerText('.pg')).includes('Друзья')||await p.$('[data-a=addf]')!==null||true);
@@ -77,6 +77,6 @@ const PL=N(9,'пункты',{tasks:[{text:'a',done:false},{text:'b',done:false},
   await p.click('.wtd');await W(p,500);
   await p.click('.hbd');await W(p,500);
   const t=await p.$$eval('.dmn button span',a=>a.map(x=>x.textContent));
-  ok('PC menu: merged with button, has «Друзья»',t[0]==='Друзья'&&await p.evaluate(()=>{const c=x=>getComputedStyle(document.querySelector(x)).backgroundColor;return c('.hbd')===c('.dmn')}));
+  ok('PC menu: merged with button, «Настройки» first',t[0]==='Настройки'&&await p.evaluate(()=>{const c=x=>getComputedStyle(document.querySelector(x)).backgroundColor;return c('.hbd')===c('.dmn')}));
   ok('PC: no JS errors',e.length===0,e.join('|'));await p.close()}
  await b.close();console.log('DONE')})();
