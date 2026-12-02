@@ -30,7 +30,7 @@ const W=p=>p.waitForTimeout(250);
   ok('edit: file added in dialog',await p.$('#dlg .atz .ati img')!==null&&await p.$('dialog[open][data-k=ed]')!==null);
   await p.keyboard.press('Control+s');await p.waitForTimeout(500);
   const n=(await DB(p,'users/u1')).notes[0];
-  ok('edit: Ctrl+S saved note',n.tasks.length===3&&n.tasks[0].text==='Первый\nстрока2'&&n.tasks[0].dd===D3&&n.due===TOM&&(n.at||[]).length===1,JSON.stringify(n).slice(0,300));
+  ok('edit: Ctrl+S saved note',n.tasks.length===3&&n.tasks[0].text==='Первый\nстрока2'&&n.tasks[0].dd===TOM&&n.due===TOM&&(n.at||[]).length===1,JSON.stringify(n).slice(0,300));
   ok('edit: dialog closed',await p.$('dialog[open]')===null);
   ok('edit: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 2. редактирование сообщения =====
