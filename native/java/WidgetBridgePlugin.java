@@ -54,13 +54,15 @@ public class WidgetBridgePlugin extends Plugin {
         if (uid == null || uid.length() == 0 || rt == null || rt.length() == 0) {
             e.remove("sy_uid").remove("sy_rt").remove("sy_seen").apply();
             try { MsgJobService.cancel(c); } catch (Exception x) { }
+            try { MsgAlarm.cancel(c); } catch (Exception x) { }
         } else {
             String old = sp.getString("sy_uid", "");
-            e.putString("sy_uid", uid).putString("sy_rt", rt).putString("sy_key", key == null ? "" : key).putBoolean("sy_on", on == null || on);
+            e.putString("sy_uid", uid).putString("sy_rt", rt).putString("sy_key", key == null ? "" : key).putBoolean("sy_on", on == null || on).putInt("sy_min", call.getInt("min", 0));
             if (!uid.equals(old)) e.remove("sy_seen");
             e.apply();
             try {
                 if (on == null || on) MsgJobService.schedule(c); else MsgJobService.cancel(c);
+                MsgAlarm.schedule(c);
             } catch (Exception x) { }
         }
         call.resolve();

@@ -36,6 +36,7 @@ public class MsgJobService extends JobService {
         new Thread(new Runnable() {
             @Override public void run() {
                 try { MsgSync.run(c); } catch (Throwable t) { }
+                try { MsgAlarm.schedule(c); } catch (Throwable t) { }
                 jobFinished(p, false);
             }
         }).start();

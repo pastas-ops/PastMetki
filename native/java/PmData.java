@@ -64,13 +64,15 @@ public class PmData {
             if (uid.length() == 0 || rt.length() == 0) {
                 e.remove("sy_uid").remove("sy_rt").remove("sy_seen").apply();
                 MsgJobService.cancel(c);
+                MsgAlarm.cancel(c);
                 return;
             }
             String old = p.getString("sy_uid", "");
-            e.putString("sy_uid", uid).putString("sy_rt", rt).putString("sy_key", key).putBoolean("sy_on", on);
+            e.putString("sy_uid", uid).putString("sy_rt", rt).putString("sy_key", key).putBoolean("sy_on", on).putInt("sy_min", o.optInt("min", 0));
             if (!uid.equals(old)) e.remove("sy_seen");
             e.apply();
             if (on) MsgJobService.schedule(c); else MsgJobService.cancel(c);
+            MsgAlarm.schedule(c);
         } catch (Exception ex) {
             // игнорируем
         }
