@@ -11,13 +11,13 @@ const SETS=['yin','ball','planet','donut','cat','cyber','water','earth','fire','
   await p.click('[data-a=qa][data-i=note]');await W(p);
   await p.fill('[data-m=t]','Монеты');await p.fill('[data-m=i][data-j="0"]','пункт');await W(p);
   await p.click('[data-a=add]');await p.waitForTimeout(500);
-  ok('coins: animation overlay shown instead of a toast',await p.evaluate(()=>!!document.querySelector('.gfx .gfx-p')&&document.querySelector('.gfx-p').textContent.includes('+1')));
+  ok('coins: animation overlay shown instead of a toast',await p.evaluate(()=>!!document.querySelector('.gfx .gfx-p')&&document.querySelector('.gfx-p').textContent.includes('+3')));
   ok('coins: animation mentions day of the streak',await p.evaluate(()=>document.querySelector('.gfx-s').textContent.includes('день 2')));
   ok('coins: flame drawn in animation',await p.evaluate(()=>!!document.querySelector('.gfx-f svg')));
   await p.waitForTimeout(2600);
   ok('coins: animation removes itself',await p.evaluate(()=>!document.querySelector('.gfx')));
   const eco=await DB(p,'eco/u1');
-  ok('coins: eco doc 7 -> 8, streak 2, revision grows',eco.coins===8&&eco.fire.n===2&&eco.rev>=2,JSON.stringify(eco));
+  ok('coins: eco doc 7 -> 10 (+3 за огонёк), streak 2, revision grows',eco.coins===10&&eco.fire.n===2&&eco.rev>=2,JSON.stringify(eco));
   ok('coins: profile fields coins/fire did not leak into the app',await p.evaluate(()=>{const t=document.body.innerText;return !t.includes('1000')}));
   ok('no JS errors (coins)',e.length===0,e.join(' | '));await p.close()}
 
@@ -38,9 +38,9 @@ const SETS=['yin','ball','planet','donut','cat','cyber','water','earth','fire','
   ok('home plan: items get stagger index and animation',await p.evaluate(()=>{const k=[...document.querySelectorAll('.tplan .tk')];return k.length===3&&k[2].getAttribute('style').includes('--i:2')&&getComputedStyle(k[0]).animationName==='tkIn'}));
   await W(p);
   await p.click('.tw [data-a=hexp]');await p.waitForTimeout(60);
-  ok('home plan: collapse plays an exit animation first',await p.evaluate(()=>!!document.querySelector('.tplan.out')));
+  ok('home plan: collapse is a smooth transition (wrapper loses .on)',await p.evaluate(()=>!!document.querySelector('.tpw')&&!document.querySelector('.tpw.on')));
   await p.waitForTimeout(450);
-  ok('home plan: removed after the animation',await p.evaluate(()=>!document.querySelector('.tplan')));
+  ok('home plan: collapsed wrapper has zero height',await p.evaluate(()=>document.querySelector('.tpw').getBoundingClientRect().height<1));
   ok('no JS errors (home plan)',e.length===0,e.join(' | '));await p.close()}
 
  // ===== 4. клавиатура ПК в форме заметки =====

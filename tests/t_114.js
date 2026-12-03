@@ -7,7 +7,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
  // ===== 1. заметки: планы свёрнуты =====
  {const {p,e}=await mk(b,{notes:NOTES});
   await p.click('nav [data-i=n]');await W(p);await p.click('.cc[data-i=work]');await W(p,500);
-  ok('notes: cards are collapsed rows like on home',(await p.$$('.ncd')).length===2&&(await p.$$('.ncd .tplan')).length===0&&(await p.$$('.ncd .arrb')).length===1);
+  ok('notes: cards are collapsed rows like on home',(await p.$$('.ncd')).length===2&&(await p.$$('.ncd .tpw.on')).length===0&&(await p.$$('.ncd .arrb')).length===1);
   ok('notes: arrow has no digits, ring shows progress (25%)',!/\d/.test(await p.innerText('.ncd .arrb'))&&await p.$eval('.ncd .rgw.rg',x=>x.style.getPropertyValue('--p'))==='25%');
   await p.click('.ncd .arrb');await W(p,450);
   ok('notes: arrow expands the plan',(await p.$$('.ncd .tplan .tk')).length===4);
@@ -15,7 +15,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
   const n1=(await DB(p,'users/u1')).notes.find(n=>n.id===1);
   ok('notes: plan item can be ticked from the list',n1.tasks[1].done===true);
   await p.click('.ncd .arrb');await W(p,500);
-  ok('notes: arrow collapses again',(await p.$$('.ncd .tplan')).length===0);
+  await W(p,500);ok('notes: arrow collapses again',(await p.$$('.ncd .tpw.on')).length===0);
   ok('notes: item date chip is not stretched',await (async()=>{await p.click('.ncd .arrb');await W(p,450);return p.evaluate(()=>{const c=document.querySelector('.ncd .tplan .itm');return !c||c.getBoundingClientRect().width<130})})());
   ok('notes: no JS errors',e.length===0,e.join(' | '));await p.close()}
  // ===== 2. ползунок нижнего меню =====
@@ -43,7 +43,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',body:'Тел�
    ok('profile: description above the cells',g.bio.y+g.bio.h<=g.ser.y+1);
    ok('profile: series and friends on one row, friends on the right',Math.abs(g.ser.y-g.fr.y)<2&&g.fr.x>g.ser.x&&await p.$('.pf-g2 .fpill2')!==null&&await p.$('.pf-g2 .frfr')!==null);
    ok('profile: edit button under them (1.1.2.9 layout)',g.ed.y>g.ser.y+g.ser.h-2);
-   ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.3'));
+   ok('profile: footer shows version 1.1.2',(await p.innerText('.pf-ver')).includes('1.1.4'));
   ok('profile: no JS errors',e.length===0,e.join(' | '));await p.close()}
  {const {p,e}=await mk(b,{notes:NOTES,desk:true,vp:{width:1280,height:640},extra:ECO,me:{bio:'Привет'}});
   await p.click('.tbar [data-i=u]');await W(p,800);

@@ -8,7 +8,7 @@ const W=(p,t=500)=>p.waitForTimeout(t);
  ok('calendar: drop neck present, no old triangle clip',await p.$('.wc.nk .wcn')!==null);
  const t0=await p.innerText('.wcp');
  ok('card: no date chip, no "сегодня", no X',!/29\.11|\d\d\.\d\d/.test(t0)&&!t0.includes('сегодня')&&await p.$('.wcp [data-a=del]')===null,t0);
- ok('card: plan collapsed, chevron without numbers',await p.$('.wcp .tk')===null&&(await p.innerText('.wcp .arrb')).trim()==='');
+ ok('card: plan collapsed, chevron without numbers',!(await p.$('.wcp .tpw.on'))&&(await p.innerText('.wcp .arrb')).trim()==='');
  const h1=await p.$eval('.wcp',x=>x.getBoundingClientRect().height);
  ok('panel is compact (no big empty space)',h1<150,String(h1));
  await p.click('.wcp [data-a=hexp]');await W(p,700);
