@@ -28,7 +28,7 @@ const W=(p,t=500)=>p.waitForTimeout(t);
   ok('register: verification mail sent',(await p.evaluate(()=>window.__FB.sent||[])).some(x=>x[0]==='ev'));
   ok('login screen: no JS errors',e.length===0,e.join(' | '))}
  // 2. привязка почты в «Безопасности» (старый аккаунт)
- {const {p,e}=await mk(b,{notes:[],email:'uabc@pastmetki.app',user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.4.1',au:0,tgp:1,emsk:Date.now()}}});await W(p,800);
+ {const {p,e}=await mk(b,{notes:[],email:'uabc@pastmetki.app',user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.4.5',au:0,tgp:1,emsk:Date.now()}}});await W(p,800);
   await p.click('[data-a=menu]');await W(p,400);await p.click('.mnu [data-i=sec]');await W(p,800);
   ok('security: email card with warning',(await p.innerText('#emc')).includes('не привязана'));
   ok('security: 3 «Забыли пароль?» links',(await p.$$('[data-a=frm]')).length===3);
@@ -54,7 +54,7 @@ const W=(p,t=500)=>p.waitForTimeout(t);
   ok('continue anyway: remembered for a month',(await DB(p,'users/u1')).s.emsk>Date.now()-60000);
   ok('block dialog: no JS errors',e.length===0,e.join(' | '))}
  // 4. реклама канала один раз
- {const {p,e}=await mk(b,{notes:[],user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.4.1',au:0}}});
+ {const {p,e}=await mk(b,{notes:[],user:{s:{a:'g',tm:1,th:'dark',nf:1,tz:'Europe/Moscow',lv:'1.1.4.5',au:0}}});
   await W(p,1800);
   ok('promo: shown once',(await p.innerText('dialog[open]')).includes('Telegram'));
   ok('promo: has close cross and channel button',await p.$('dialog[open] [data-a=fx]')!==null&&await p.$('dialog[open] [data-a=tgc]')!==null);

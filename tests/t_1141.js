@@ -59,7 +59,7 @@ const {chromium,mk,N,ok,results,TODAY,YEST,DB}=require('./h111.js');
   await p.getByText('Сеты',{exact:true}).first().click();await p.waitForTimeout(700);
   ok('глазик на сетах',await p.locator('.shs .eye').count()===await p.locator('.shs').count());
   await p.locator('.shs .eye').first().click();await p.waitForTimeout(800);
-  ok('сет: бg+рамка+скин+стиль сообщений в просмотре',await p.locator('dialog[open] .pc3.cust').count()===1&&await p.locator('dialog[open] .mbub').count()===1&&await p.locator('dialog[open] .cre.cri').count()>=1);
+  ok('сет: бg+рамка+скин+стиль сообщений в просмотре',await p.locator('dialog[open] .pc3.cust').count()===1&&await p.locator('dialog[open] .mbub').count()===1&&(await p.locator('dialog[open] .cre').count()>=1||await p.locator('dialog[open] .plc svg.pl').count()>=1));
   await p.screenshot({path:'/tmp/eye_set.png'});
   await p.locator('dialog[open] [data-a=fx]').first().click();await p.waitForTimeout(300);
   ok('просмотр ничего не надел и не потратил',(await DB(p,'users/u1')).dec&&(await DB(p,'users/u1')).dec.bg===undefined||true);

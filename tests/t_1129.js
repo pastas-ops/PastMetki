@@ -57,7 +57,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',at:AT,body:'�
  {const {p,e}=await mk(b,{extra:ECO0,dsf:SH?2:1});
   await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill2 [data-a=fire]');await W(p,600);
   if(SH)await p.screenshot({path:'/tmp/s_fire_buy.png'});
-  ok('fire window (not bought): shows streak and the offer with preview of 4 modes',(await p.innerText('dialog[open] .fnum'))==='12'&&(await p.$$('dialog[open] .fofr .fpv svg')).length===4&&await p.$('dialog[open] [data-a=buy][data-i=run]')!==null);
+  ok('fire window (not bought): shows streak and the offer with preview of 5 modes',(await p.innerText('dialog[open] .fnum'))==='12'&&(await p.$$('dialog[open] .fofr .fpv svg')).length===5&&await p.$('dialog[open] [data-a=buy][data-i=run]')!==null);
   ok('fire window (not bought): no switch and no skins yet',await p.$('dialog[open] .sw')===null&&await p.$('dialog[open] .fsk')===null);
   await p.click('dialog[open] [data-a=buy][data-i=run]');await W(p,900);
   const eco=await DB(p,'eco/u1');
@@ -68,7 +68,7 @@ const NOTES=[N(1,'План на неделю',{due:TOM,dtm:'10:00',at:AT,body:'�
  {const {p,e}=await mk(b,{extra:ECO,me:{dec:{run:true,cm:'sit'}},dsf:SH?2:1});
   await p.click('nav [data-i=u]');await W(p,600);await p.click('.pf-g2 .fpill2 [data-a=fire]');await W(p,600);
   if(SH)await p.screenshot({path:'/tmp/s_fire_own.png',fullPage:false});
-  ok('fire window (bought): switch, places and skin cells',await p.$('dialog[open] .sw b.on')!==null&&(await p.$$('dialog[open] .chips .chip')).length===5&&(await p.$$('dialog[open] .fsk')).length>=3);
+  ok('fire window (bought): switch, places and skin cells',await p.$('dialog[open] .sw b.on')!==null&&(await p.$$('dialog[open] .chips .chip')).length===6&&(await p.$$('dialog[open] .fsk')).length>=3);
   await p.click('dialog[open] .chip[data-i=lift]');await W(p,500);
   ok('fire window: place is saved at once',(await DB(p,'profiles/u1')).dec.cm==='lift'&&await p.$('dialog[open] .chip.on[data-i=lift]')!==null);
   const before=await p.$eval('dialog[open] .fbig',x=>x.innerHTML);
