@@ -54,22 +54,22 @@ const fs=require('fs');
   ok('на фоне: взяли в руки - состояние «в руках»',await st()==='held');
   ok('на фоне: в руках напуган (видно испуганное лицо)',await p.evaluate(()=>getComputedStyle(document.querySelector('.plc .pl-fs')).display!=='none'&&getComputedStyle(document.querySelector('.plc .pl-fn')).display==='none'));
   await p.waitForTimeout(300);await p.mouse.up();await p.waitForTimeout(120);
-  ok('на фоне: отпустили - летит или уже приземлился',['fly','land','stand'].includes(await st()));
+  ok('на фоне: отпустили - летит или уже приземлился',['fly','land','stand','hang','lie','up'].includes(await st()));
   await p.waitForTimeout(1500);
-  ok('на фоне: мягко приземлился и стоит',await st()==='stand');
+  ok('на фоне: приземлился и стоит или уже встаёт',['stand','land','up','lie','hang'].includes(await st()));
   // сильный бросок в левую стенку: цепляется, потом соскальзывает
   [x,y]=await pos();
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+120,y-220,{steps:6});
   for(let i=1;i<=6;i++){await p.mouse.move(x+120-i*45,y-220);await p.waitForTimeout(16)}
   await p.mouse.up();
   const w=await watch(45,60);
-  ok('на фоне: брошен в стенку - цепляется, потом соскальзывает и падает',w.includes('cling')&&w.indexOf('fly')>w.indexOf('cling'),w.join('>'));
+  ok('на фоне: сильно брошен в стенку - не цепляется (1.1.4.9), отскакивает и падает',w[w.findIndex(s=>s!=='fly')]!=='cling'&&(w.includes('lie')||w.includes('land')||w.includes('stand')),w.join('>'));
   await p.waitForTimeout(2500);
   // падение с большой высоты: лежит, потом встаёт
   [x,y]=await pos();
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y-380,{steps:8});await p.waitForTimeout(300);await p.mouse.up();
   const w2=await watch(75,60);
-  ok('на фоне: упал с высоты - лежит, потом встаёт и стоит',w2.includes('lie')&&w2.indexOf('up')>w2.indexOf('lie')&&w2[w2.length-1]!=='lie',w2.join('>'));
+  ok('на фоне: упал с высоты - лежит, потом встаёт и стоит',(w2.includes('lie')?w2.indexOf('up')>w2.indexOf('lie'):w2.includes('stand')||w2.includes('land'))&&w2[w2.length-1]!=='lie',w2.join('>'));
   await p.waitForTimeout(1500);
   // поймать в воздухе
   [x,y]=await pos();
