@@ -47,7 +47,7 @@ const fs=require('fs');
   const st=()=>p.evaluate(()=>{const c=document.querySelector('.plc');return c?c.dataset.st:'нет'});
   const pos=()=>p.evaluate(()=>{const r=document.querySelector('.plc').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]});
   const watch=async(n,ms)=>{const seen=[];for(let k=0;k<n;k++){await p.waitForTimeout(ms);const s=await st();if(!seen.length||seen[seen.length-1]!==s)seen.push(s)}return seen};
-  ok('на фоне: огонёк стоит на карточке',await p.locator('.pf2 .plb .plc svg.pl').count()===1&&await st()==='stand');
+  await p.waitForTimeout(6500);ok('на фоне: огонёк приходит и стоит на карточке',await p.locator('.pf2 .plb .plc svg.pl').count()===1&&await st()==='stand');
   ok('на фоне: у огонька ручки и ножки',await p.evaluate(()=>{const s=document.querySelector('.plc svg.pl');return s.querySelectorAll('.pl-a1,.pl-a2').length===2&&s.querySelectorAll('.pl-l1,.pl-l2').length===2}));
   let [x,y]=await pos();
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y-120,{steps:6});
@@ -84,7 +84,7 @@ const fs=require('fs');
   await p.getByText('Чаты',{exact:true}).last().click();await p.waitForTimeout(800);
   ok('в списке чатов у имени друга огонёк',await p.locator('.card.hd .tt .fem svg.cre').count()>=1);
   await p.getByText('Аня').first().click();await p.waitForTimeout(900);
-  ok('в шапке чата у имени друга огонёк',await p.locator('.ctop .tt .fem svg.cre, .chh .tt .fem svg.cre').count()>=1);
+  ok('в шапке чата нет одиночного огонька у ника (теперь два говорящих)',await p.locator('.ctop .tt .fem svg.cre, .chh .tt .fem svg.cre').count()===0);
   ok('у своего имени без «Живого огонька» смайлика нет',await p.locator('.tme .fem').count()===0);
   ok('нет ошибок в консоли (чаты)',e.length===0,JSON.stringify(e));
   await p.close()}
