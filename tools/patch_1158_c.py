@@ -1,0 +1,17 @@
+# 1.1.5.8 патч C (УЖЕ ПРИМЕНЁН, не запускать): подписи под кружками в «Новая заметка» и «Редактировать», запоминание категории
+P='/home/claude/p/www/index.html';s=open(P,encoding='utf-8').read()
+def rep(o,n,c=1):
+    global s
+    k=s.count(o);assert k==c,(k,c,o[:80]);s=s.replace(o,n)
+rep("NFP=(m,t,v,lab,j)=>","NFW=(h,l)=>`<div class=\"nfw\">${h}<span class=\"nfl\">${l}</span></div>`,\nNFP=(m,t,v,lab,j)=>")
+# новая заметка
+rep('<div class="nft"><input data-m="t" placeholder="Название" value="${E(dr.t)}"><div class="nfi"><button class="nfb" data-a="dplus" title="Добавить пункт плана" aria-label="Добавить пункт плана">${IC(\'check\',17)}</button>${NFP(\'d\',\'date\',dr.d,\'Дата дедлайна\')}${TM()?NFP(\'dt\',\'time\',dr.dt,\'Время дедлайна\'):\'\'}<button class="nfb${(dr.at||[]).length?\' on\':\'\'}" data-a="atmod" title="Файлы, фото и ссылки" aria-label="Файлы, фото и ссылки">${IC(\'plus\',17)}</button></div></div>',
+    '<div class="nft lb"><input data-m="t" placeholder="Название" value="${E(dr.t)}"><div class="nfi">${NFW(`<button class="nfb" data-a="dplus" title="Добавить пункт плана" aria-label="Добавить пункт плана">${IC(\'check\',17)}</button>`,\'Пункт\')}${NFW(NFP(\'d\',\'date\',dr.d,\'Дата дедлайна\'),\'Дата\')}${TM()?NFW(NFP(\'dt\',\'time\',dr.dt,\'Время дедлайна\'),\'Время\'):\'\'}${NFW(`<button class="nfb${(dr.at||[]).length?\' on\':\'\'}" data-a="atmod" title="Файлы, фото и ссылки" aria-label="Файлы, фото и ссылки">${IC(\'plus\',17)}</button>`,\'Файл\')}</div></div>')
+# редактирование
+rep('<div class="nft"><input id="et" value="${E(o.t)}" placeholder="Название"><div class="nfi"><button class="nfb" data-a="eprow" title="Добавить пункт плана" aria-label="Добавить пункт плана">${IC(\'check\',17)}</button>${NFE(\'\',\'ed\',\'date\',o.due,\'Дата дедлайна\',\'edd\')}${TM()?NFE(\'\',o.tid,\'time\',o.dtm,\'Время дедлайна\',\'edtm\'):\'\'}<button class="nfb${o.list.length?\' on\':\'\'}" data-a="edatt" title="Файлы, фото и ссылки" aria-label="Файлы, фото и ссылки">${IC(\'plus\',17)}</button></div></div>',
+    '<div class="nft lb"><input id="et" value="${E(o.t)}" placeholder="Название"><div class="nfi">${NFW(`<button class="nfb" data-a="eprow" title="Добавить пункт плана" aria-label="Добавить пункт плана">${IC(\'check\',17)}</button>`,\'Пункт\')}${NFW(NFE(\'\',\'ed\',\'date\',o.due,\'Дата дедлайна\',\'edd\'),\'Дата\')}${TM()?NFW(NFE(\'\',o.tid,\'time\',o.dtm,\'Время дедлайна\',\'edtm\'),\'Время\'):\'\'}${NFW(`<button class="nfb${o.list.length?\' on\':\'\'}" data-a="edatt" title="Файлы, фото и ссылки" aria-label="Файлы, фото и ссылки">${IC(\'plus\',17)}</button>`,\'Файл\')}</div></div>')
+rep(".toast .tic{",".nft.lb .nfi{position:static;transform:none;margin-top:10px;justify-content:flex-end;gap:14px}\n.nft.lb>input{padding-right:14px}\n.nft.lb .nfb{width:34px;height:34px}\n.nfw{display:flex;flex-direction:column;align-items:center;gap:3px}\n.nfl{font-size:10px;line-height:1;color:var(--sub);pointer-events:none}\n.toast .tic{")
+# последняя выбранная категория
+rep("c:ncat&&ncat!=='_'?ncat:'other',b:'',task:k==='task'}","c:ncat&&ncat!=='_'?ncat:((me()&&me().s.lc&&cats().some(c=>c.k===me().s.lc))?me().s.lc:'other'),b:'',task:k==='task'}")
+rep("else if(a==='add'){if(!dr.t.trim()){toast('Введите название заметки');FC='[data-m=\"t\"]';R();return}","else if(a==='add'){if(!dr.t.trim()){toast('Введите название заметки');FC='[data-m=\"t\"]';R();return}u.s.lc=dr.c;")
+open(P,'w',encoding='utf-8').write(s);print('ok')
