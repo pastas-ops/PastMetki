@@ -8,8 +8,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APK_REPO: ${{ vars.APK_REPO }}
     steps:
       - uses: actions/checkout@v4
+      - name: Ключ подписи из секрета KEYSTORE_B64 (если задан; иначе берётся debug.keystore из проекта)
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > debug.keystore && echo "Ключ подписи взят из секрета"; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -21,7 +27,7 @@ jobs:
         id: v
         run: echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Insert repository name (used by in-app update check)
-        run: sed -i "s#__REPO__#${GITHUB_REPOSITORY}#" www/index.html
+        run: sed -i "s#__REPO__#${APK_REPO:-$GITHUB_REPOSITORY}#" www/index.html
       - run: npm install
       - name: Prepare Android project (icon, version, permissions)
         run: bash native/prep.sh
@@ -48,9 +54,20 @@ jobs:
         if: steps.wb.outcome == 'success'
         run: node -e "const j=require('./www/version.json');require('fs').writeFileSync('release.md',j.notes.map(x=>'- '+x).join('\n')+'\n')"
       - name: Publish release (APK for in-app updates)
-        if: steps.wb.outcome == 'success'
+        if: steps.wb.outcome == 'success' && env.APK_REPO == ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.v.outputs.ver }}
+          name: PastMetki ${{ steps.v.outputs.ver }}
+          body_path: release.md
+          files: pastmetki-${{ steps.v.outputs.ver }}.apk
+          make_latest: true
+      - name: Publish release to the public APK repository (when this repository is private)
+        if: steps.wb.outcome == 'success' && env.APK_REPO != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ vars.APK_REPO }}
+          token: ${{ secrets.APK_REPO_TOKEN }}
           tag_name: v${{ steps.v.outputs.ver }}
           name: PastMetki ${{ steps.v.outputs.ver }}
           body_path: release.md
