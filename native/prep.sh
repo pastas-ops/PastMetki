@@ -36,6 +36,9 @@ android {
 }
 EOF
 echo "Версия ${VER}, versionCode ${VC}"
+# 1.1.5.7: данные приложения нельзя вытащить через adb backup
+sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
+grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml || echo "::warning::allowBackup не удалось выключить"
 sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>#' android/app/src/main/AndroidManifest.xml
 grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
 chmod +x android/gradlew
