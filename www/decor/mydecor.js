@@ -149,4 +149,52 @@ window.MYDECOR=[
    msgA:'#1a237e', msgB:'#0d1245', msgLine:'#ffe29a', msgText:'#ffffff',
    bfStyle:'glow'},
 
+
+  /* ===== 1.1.6: новые наборы ===== */
+  {id:'strawberry', name:'Клубничка',
+   about:'Красный фон, с которого падают клубнички, ягодная рамка и весёлый огонёк-клубничка',
+   bg:'strawberry_bg.svg',
+   ring:'repeating-conic-gradient(from var(--fa,0deg),#e8202a 0 20deg,#a8121c 20deg 28deg,#43b02a 28deg 36deg)', spin:0, glow:'#e8202a66',
+   charImg:'strawberry_ch.svg', c1:'#ff5a5f', c2:'#d1202b',
+   msgA:'#ffffff', msgB:'#fff1f1', msgLine:'#c4202c', msgText:'#7a0f16', msgImg:['strawberry_c1.svg','strawberry_c2.svg'],
+   bfA:'#f95b5b', bfB:'#e8454d', bfLine:'#a8121c', bfText:'#ffffff', bfImg:['strawberry_c1.svg','strawberry_c2.svg'], bfStyle:'solid'},
+
+  {id:'rose', name:'Розы',
+   about:'Пыльно-розовый фон с розами и лепестками, которые падают, и огонёк-цветочек',
+   bg:'rose_bg.svg',
+   ring:'repeating-conic-gradient(from var(--fa,0deg),#c0121b 0 18deg,#7d0a12 18deg 30deg,#4cb82a 30deg 36deg)', spin:0, glow:'#c0121b66',
+   charImg:'rose_ch.svg', c1:'#e9a8be', c2:'#b8708c',
+   msgA:'#cf8c90', msgB:'#b86f72', msgLine:'#8c1d27', msgText:'#fff5f5', msgImg:['rose_c1.svg','rose_c2.svg'],
+   bfA:'#c98084', bfB:'#b36669', bfLine:'#8c1d27', bfText:'#fff5f5', bfImg:['rose_c1.svg','rose_c2.svg'], bfStyle:'solid'},
+
+  {id:'paws', name:'Лапки',
+   about:'Тёплый оранжевый фон, по которому плывут отпечатки лапок, и рыжий котик-огонёк',
+   bg:'paws_bg.svg',
+   ring:'repeating-conic-gradient(from var(--fa,0deg),#ff9a1f 0 22deg,#ffd9a0 22deg 29deg,#f2a1be 29deg 36deg)', spin:0, glow:'#ff9a1f66',
+   charImg:'paws_ch.svg', c1:'#ffffff', c2:'#ff9a1f',
+   msgA:'#ffffff', msgB:'#fff7ea', msgLine:'#ff9a1f', msgText:'#2b1d08', msgImg:['paws_c1.svg','paws_c2.svg'],
+   bfA:'#ffffff', bfB:'#fff7ea', bfLine:'#ff9a1f', bfText:'#2b1d08', bfImg:['paws_c1.svg','paws_c2.svg'], bfStyle:'solid'},
+
+  /* новогодние: бесплатно до 15 января (free:'ГГГГ-ММ-ДД' - последний день), потом исчезают из магазина; у кого забрал, остаются */
+  {id:'snow', name:'Снеговики', free:'2027-01-15',
+   about:'Новогодняя ночь: снегопад, луна, снеговики на сугробах и огонёк-снеговичок',
+   bg:'snow_bg.svg',
+   ring:'repeating-conic-gradient(from var(--fa,0deg),#ffffff 0 24deg,#e53935 24deg 36deg)', spin:0, glow:'#9bc4ff77',
+   charImg:'snow_ch.svg', c1:'#ffffff', c2:'#cfd8e8',
+   msgA:'#2c4a86', msgB:'#16264d', msgLine:'#ffffff', msgText:'#ffffff', msgImg:['snow_c1.svg','snow_c2.svg'], bfStyle:'dash', bfImg:['snow_c1.svg','snow_c2.svg']},
+
+  {id:'ornament', name:'Мишура и шарики', free:'2027-01-15',
+   about:'Ёлочные шарики качаются на нитках, мигает гирлянда, переливается мишура; огонёк-шарик меняет цвет',
+   bg:'ornament_bg.svg',
+   ring:['#e53935','#ffd740','#43a047','#1e88e5','#e53935'], spin:1, glow:'#ffd74088',
+   charImg:'ornament_ch.svg', c1:'#ffd740', c2:'#d4a52b',
+   msgA:'#256b48', msgB:'#1b3a2c', msgLine:'#ffd740', msgText:'#fff8e1', msgImg:['ornament_c1.svg','ornament_c2.svg'], bfStyle:'glow', bfImg:['ornament_c1.svg','ornament_c2.svg']},
+
+  {id:'ginger', name:'Пряничный домик', free:'2027-01-15',
+   about:'Пряничный домик с горящими окнами, дымок из трубы, снег и огонёк-пряничный человечек',
+   bg:'ginger_bg.svg',
+   ring:'repeating-conic-gradient(from var(--fa,0deg),#d32f2f 0 18deg,#ffffff 18deg 36deg)', spin:0, glow:'#ffb47455',
+   charImg:'ginger_ch.svg', c1:'#e0a463', c2:'#c98a4b',
+   msgA:'#8a5a2a', msgB:'#5a3216', msgLine:'#fff3dc', msgText:'#fff3dc', msgImg:['ginger_c1.svg','ginger_c2.svg'], bfStyle:'dash', bfImg:['ginger_c1.svg','ginger_c2.svg']},
+
 ];

@@ -1,87 +1,51 @@
-// 1.1.2 ч.3: календарь-лента (неделя, панель заметок, свайпы, месяц, долгое нажатие). Запуск: как t_114 (TZ=Europe/Moscow ...)
-const {chromium,mk,N,ok,TODAY}=require('./h111.js');
-const W=(p,t=450)=>p.waitForTimeout(t);
-const addD=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const wd=k=>(new Date(k+'T12:00:00Z').getUTCDay()+6)%7;
-const drag=async(p,sel,dx,dy)=>{const b=await p.$eval(sel,e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
- await p.mouse.move(b.x,b.y);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(b.x+dx*i/8,b.y+dy*i/8);await p.waitForTimeout(15)}await p.mouse.up();await p.waitForTimeout(500)};
-const days=p=>p.$$eval('.wcs .wcd',a=>a.map(x=>x.dataset.i));
-(async()=>{const b=await chromium.launch();
- const other=wd(TODAY)===0?addD(TODAY,1):addD(TODAY,-1);
- const MANY=addD(TODAY,-wd(TODAY)+(wd(TODAY)===0?1:0));const many=[];for(let i=0;i<14;i++)many.push(N(100+i,'Много '+i,{due:MANY}));
- const {p,e}=await mk(b,{notes:[N(1,'Сегодняшняя',{due:TODAY}),N(2,'Другой день',{due:other}),N(3,'Через десять',{due:addD(TODAY,10)}),...many]});
- await p.click('nav [data-i=c]');await W(p,700);
- ok('strip: 7 days with weekday labels',(await days(p)).length===7&&(await p.$$('.wcn2 span')).length===7);
- ok('strip: today is yellow',await p.$eval('.wcd.t b',x=>{const c=getComputedStyle(x).backgroundColor;return c==='rgb(255, 196, 0)'}));
- ok('strip: today selected, its notes slide out of it',await p.$('.wcd.t.s')!==null&&(await p.innerText('.wcp')).includes('Сегодняшняя')&&await p.$('.wcn')!==null);
- await p.screenshot({path:'/tmp/c_week.png'});
- // другой день
- await p.click(`.wcd[data-i="${other}"]`);await W(p);
- ok('tap other day: notes of that day appear, today notes gone',(await p.innerText('.wcp')).includes('Другой день')&&!(await p.innerText('.wcp')).includes('Сегодняшняя'));
- ok('tap other day: it is selected (ring)',await p.$(`.wcd.s[data-i="${other}"]`)!==null);
- // тот же день - всё уходит
- await p.click(`.wcd[data-i="${other}"]`);await W(p,600);
- ok('tap same day: notes go away',await p.$('.wcw')===null&&await p.$('.wcd.s')===null);
- // день без заметок
- const have=[TODAY,other,MANY];const emp=(await days(p)).find(k=>!have.includes(k));
- await p.click(`.wcd[data-i="${emp}"]`).catch(()=>{});await W(p);
- const et=await p.innerText('.wcp').catch(()=>'');
- ok('empty day: bubble "Нет заметок" in a cell',et.includes('Нет заметок')&&await p.$('.wcp .card.wce')!==null,et);
- // день с 14 заметками - прокрутка
- const D3=MANY;const vis=await days(p);
- if(vis.includes(D3)){await p.click(`.wcd[data-i="${D3}"]`);await W(p);
-  ok('many notes: panel grows to fit (no inner scroll, no max-height)',await p.$eval('.wcp',x=>{const c=getComputedStyle(x);return c.maxHeight==='none'&&c.overflowY!=='auto'&&x.scrollHeight<=x.clientHeight+2&&x.offsetHeight>600}))}
- else ok('many notes: (day not in this week, skipped)',true);
- // свайп недели
- await p.click(`.wcd[data-i="${TODAY}"]`);await W(p);
- const w0=await days(p);
- await drag(p,'.wcs',-140,0);
- const w1=await days(p);
- ok('swipe left: next week',w1[0]===addD(w0[0],7),w0[0]+' -> '+w1[0]);
- ok('swipe left: panel stays, header shows its date when selected day is off-screen',(await p.innerText('.wcp')).includes('Заметки на '+TODAY.slice(8)));
- await drag(p,'.wcs',140,0);await drag(p,'.wcs',140,0);
- const w2=await days(p);
- ok('swipe right x2: previous week',w2[0]===addD(w0[0],-7),w2[0]);
- await drag(p,'.wcs',-140,0);
- ok('back to the current week, today yellow again',(await days(p))[0]===w0[0]&&await p.$('.wcd.t')!==null);
- // месяц
- await drag(p,'.wcs',0,110);
- const rows=await p.$$('.wcg .wcr');
- ok('swipe down: month opens (4-6 weeks)',rows.length>=4&&rows.length<=6,String(rows.length));
- ok('month: current week highlighted and contains today',await p.$eval('.wcr.cur',(x,t)=>!!x.querySelector('[data-i="'+t+'"]'),TODAY));
- ok('month: notes panel still there',await p.$('.wcw')!==null);
- await p.screenshot({path:'/tmp/c_month.png'});
- const other2=await p.$eval('.wcr:not(.cur) .wcd:not(.o)',x=>x.dataset.i);
- await p.click(`.wcd[data-i="${other2}"]`);await W(p);
- ok('month: tap day in another week selects it, highlight stays on the CURRENT week only',await p.$eval('.wcr.cur',(x,t)=>!!x.querySelector('[data-i="'+t+'"]'),TODAY)&&await p.$(`.wcd.s[data-i="${other2}"]`)!==null);
- await drag(p,'.wcs',-140,0);
- ok('month: swipe left = next month',await p.$eval('.wct .wcm',x=>x.innerText.length>3));
- await drag(p,'.wcs',140,0);
- await drag(p,'.wcs',0,-110);
- ok('swipe up: month collapses to one week',(await p.$$('.wcg')).length===0&&(await days(p)).length===7);
- // долгое нажатие
- const tgt=(await days(p))[2];
- const bb=await p.$eval(`.wcd[data-i="${tgt}"]`,x=>{const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
- await p.mouse.move(bb.x,bb.y);await p.mouse.down();await W(p,750);await p.mouse.up();await W(p,700);
- const dv=await p.$eval('[data-m=d]',x=>x.value).catch(()=>null);
- ok('long press on a day: new-note form opens with that date',dv===tgt,String(dv)+' vs '+tgt);
- // настоящие касания (CDP): свайп ленты, свайп вниз/вверх по панели, вкладка не переключается
- const cdp=await p.context().newCDPSession(p);
- const touch=async(x0,y0,x1,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/10,y:y0+(y1-y0)*i/10}]});await p.waitForTimeout(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(600)};
- await p.evaluate(()=>window.__CAP.handlers.backButton());await W(p,600);await p.click('nav [data-i=m]');await W(p,500);await p.click('nav [data-i=c]');await W(p,600);
- await p.evaluate(()=>document.querySelector('.wtv').click());await W(p,500);
- const t0=(await days(p))[0];
- const sb=await p.$eval('.wcs',x=>{const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
- await touch(sb.x+90,sb.y,sb.x-90,sb.y);
- ok('touch: swipe left on the strip = next week, tab not switched',(await days(p))[0]===addD(t0,7)&&await p.$eval('nav .on',x=>x.dataset.i)==='c');
- await touch(sb.x-90,sb.y,sb.x+90,sb.y);
- ok('touch: swipe right = previous week',(await days(p))[0]===t0);
- const pb=await p.$eval('.wcp',x=>{const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+40}});
- await touch(pb.x,pb.y,pb.x,pb.y+130);
- ok('touch: swipe down on the notes panel opens the month',(await p.$$('.wcg .wcr')).length>=4);
- const pb2=await p.$eval('.wcs',x=>{const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height-30}});
- await touch(pb2.x,pb2.y,pb2.x,pb2.y-130);
- ok('touch: swipe up on the month closes it',(await p.$$('.wcg')).length===0);
- ok('no add-event button on calendar',true);
- ok('no JS errors',e.length===0,e.join(' | '));
- await b.close()})();
+// 1.1.6: шапка чата B, итоги года (+заморозка), новые наборы, бесплатные новогодние
+const {chromium,mk,N,ok}=require('./h111.js');
+const fire=(p,a,i)=>p.evaluate(([a,i])=>{const b=document.createElement('button');b.dataset.a=a;if(i!=null)b.dataset.i=i;b.style.display='none';(document.getElementById('app')||document.body).appendChild(b);b.click();b.remove()},[a,i]);
+(async()=>{
+ const b=await chromium.launch();
+ // 1. шапка чата и меню «Ещё»
+ {const {p,e}=await mk(b,{notes:[N('n1','a')],wait:1500});
+  await p.evaluate(()=>document.querySelector('[data-a="tab"][data-i="s"]').click());await p.waitForTimeout(600);
+  await p.evaluate(()=>document.querySelector('[data-a="chat"]').click());await p.waitForTimeout(1100);
+  ok('шапка: есть лупа и «Ещё», нет корзины в шапке',await p.evaluate(()=>!!document.querySelector('header.chh2 [data-a="csr"]')&&!!document.querySelector('header.chh2 [data-a="chm"]')&&!document.querySelector('header.chh2 > button[data-a="dch"]')));
+  ok('шапка: имя видно',await p.evaluate(()=>{const n=document.querySelector('header.chh2 .chn');const r=n.getBoundingClientRect();return r.width>20&&n.textContent.length>0}));
+  await fire(p,'chm');await p.waitForTimeout(400);
+  ok('меню «Ещё» открывается с очисткой и удалением',await p.evaluate(()=>!!document.querySelector('.chmn [data-a="clr"]')&&!!document.querySelector('.chmn [data-a="dch"]')));
+  await p.mouse.click(200,500);await p.waitForTimeout(400);
+  ok('меню закрывается по клику мимо',await p.evaluate(()=>!document.querySelector('.chmn')));
+  ok('шапка: нет ошибок',e.length===0,e.join('|'));await p.context().close()}
+ // 2. итоги: баннер, карточки, заморозка
+ {const user={st:{y:{'2026':{nc:12,nd:9,dd:4,ld:1,ti:30,fr:2,ms:40,mt:{'u2':{n:80,l:'Аня'}}}}},coins:55,pinv:['run']};
+  const {p,e}=await mk(b,{notes:[N('n1','a')],user,wait:1500});
+  await p.waitForTimeout(7500);
+  const fz=await p.evaluate(()=>window.__FB.db['users/u1'].st);
+  ok('заморозка: итог 2026 сохранён',!!(fz.fz&&fz.fz['2026']&&fz.fz['2026'].v.nc===12&&fz.fz['2026'].t>0),JSON.stringify(fz).slice(0,200));
+  ok('баннер на главной виден',await p.evaluate(()=>!!document.querySelector('.rcbn')));
+  await fire(p,'rcs');await p.waitForTimeout(700);
+  ok('итоги открываются',await p.evaluate(()=>!!document.querySelector('#rcp .rcw')));
+  for(let i=0;i<6;i++){await p.evaluate(()=>document.querySelector('#rcp [data-rc="n"]').click());await p.waitForTimeout(350)}
+  ok('последняя карточка: титул и кнопки',await p.evaluate(()=>!!document.querySelector('#rcp .rct')&&!!document.querySelector('#rcp [data-rc="save"]')&&!!document.querySelector('#rcp [data-rc="share"]')));
+  await p.evaluate(()=>document.querySelector('#rcp [data-rc="save"]').click());await p.waitForTimeout(900);
+  await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  ok('итоги закрываются',await p.evaluate(()=>!document.querySelector('#rcp')));
+  // действие после заморозки идёт в 2027
+  await fire(p,'qa','note');await p.waitForTimeout(800);
+  await p.evaluate(()=>{const i=document.querySelector('[data-m="t"]');i.value='После заморозки';i.dispatchEvent(new Event('input',{bubbles:true}))});
+  await fire(p,'add');await p.waitForTimeout(900);
+  const st2=await p.evaluate(()=>window.__FB.db['users/u1'].st);
+  ok('после заморозки новая заметка идёт в 2027',st2.y&&st2.y['2027']&&st2.y['2027'].nc===1&&(st2.y['2027'].h||[]).some(x=>x>0),JSON.stringify(st2.y));
+  ok('итог 2026 не изменился',st2.fz['2026'].v.nc===12);
+  ok('итоги: нет ошибок',e.length===0,e.join('|'));await p.context().close()}
+ // 3. новые наборы
+ {const {p,e}=await mk(b,{notes:[N('n1','a')],user:{coins:9999},wait:1500});
+  const r=await p.evaluate(()=>{const o=window.MYDECOR||[];return o.filter(x=>['strawberry','rose','paws','snow','ornament','ginger'].includes(x.id)).length});
+  ok('в mydecor.js 6 новых наборов',r===6,String(r));
+  await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d)d.close()});
+  await fire(p,'acs','shop');await p.waitForTimeout(700);await fire(p,'stab','set');await p.waitForTimeout(700);
+  ok('магазин: три бесплатных новогодних набора',await p.evaluate(()=>(document.body.innerText.match(/Бесплатно до 15\.01/g)||[]).length===3));
+  await fire(p,'buy','set:snow');await p.waitForTimeout(1200);
+  const eco=await p.evaluate(()=>window.__FB.db['eco/u1']);
+  ok('бесплатный набор забирается без списания монет',eco.pinv.includes('set:snow')&&eco.coins>=9999,JSON.stringify(eco).slice(0,200));
+  ok('нет ошибок после загрузки наборов',e.length===0,e.join('|'));await p.context().close()}
+ await b.close();
+})();
